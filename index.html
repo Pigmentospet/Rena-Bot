@@ -146,7 +146,13 @@
         <div>💛 <strong>Para apartar tu producto se requiere el 50% del total del pedido.</strong></div>
         <div>📍 <strong>Entregas personales los sábados</strong> en Carrusel, Plaza 2000 y Viñas del Mar. También enviamos por Uber/DiDi y envíos nacionales con entrega en 7–10 días hábiles.</div>
       </div>
-      <div class="cta-box">
+      <div class="cta-box hidden" id="pet-cta">
+        <div class="cta-title">¡Arma el tuyo! 🐾</div>
+        <div class="cta-sub">Se abre en otra pestaña. Empieza por mi favorito 🐕</div>
+        <div class="cta-date hidden" id="pet-date"></div>
+        <div id="pet-links" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+      </div>
+      <div class="cta-box" id="wa-cta">
         <div class="cta-title">¿Ya tienes tu fav? ¡Escríbele a Edith! 🐾</div>
         <div class="cta-sub">Yo ya le avisé (mentira, pero ve rápido 🐕)</div>
         <a class="btn-wa" id="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer">💬 Cotizar en WhatsApp</a>
@@ -199,9 +205,9 @@
 
   const ALL_PRODUCTS = [
     { id:"postal", name:"Postal Ilustrada", price:"$50", desc:"Una postal con ilustración de tu mascota.", emoji:"💌", cat:["emotional","sentimental"] },
-    { id:"placa", name:"Placa Personalizada", price:"$130", desc:"Solo la placa con el nombre de tu mascota, sin collar. Ideal para colocar en cualquier collar que ya tenga.", emoji:"🏷️", forPet:true },
-    { id:"placa_nfc", name:"Placa NFC", price:"$250", desc:"Solo la placa tecnológica de 2.8cm — sin collar. Información oculta que se activa con un tap.", emoji:"📡", forPet:true },
-    { id:"collar", name:"Collar Único con Placa", price:"$230", desc:"Collar artesanal con placa incluida. Piezas únicas por colección — escríbenos para ver los disponibles.", emoji:"🐕", forPet:true },
+    { id:"placa", name:"Placa Personalizada", price:"$130", desc:"Solo la placa con el nombre de tu mascota, sin collar. Ideal para colocar en cualquier collar que ya tenga.", emoji:"🏷️", forPet:true, builder:"placa-simple", cta:"Armar placa simple" },
+    { id:"placa_nfc", name:"Placa NFC", price:"$230", desc:"Solo la placa tecnológica de 2.8cm — sin collar. Información oculta que se activa con un tap.", emoji:"📡", forPet:true, builder:"placa-nfc", cta:"Armar placa NFC" },
+    { id:"collar", name:"Collar Único con Placa", price:"$230", desc:"Collar artesanal con placa incluida. Elige el que más te guste; si no hay uno igual, se hace uno similar.", emoji:"🐕", forPet:true, builder:"collar", cta:"Armar collar" },
     { id:"llavero", name:"Llavero Acrílico", price:"$300", desc:"Llavero con el retrato de tu mascota, elige el fondo que quieras.", emoji:"🔑", cat:["emotional","sentimental","creativa"], occ:{bday:2,special:1,just:1} },
     { id:"libreta", name:"Libreta Caricatura", price:"$450", desc:"Cuaderno A5 15x22cm, 90 hojas, con retrato caricatura, stickers y separador.", emoji:"📓", cat:["practica","creativa"], occ:{bday:2,special:0,just:1} },
     { id:"portavasos", name:"Portavasos Caricatura", price:"$390", desc:"Set de 5 piezas con retratos tipo caricatura en 3 diseños diferentes.", emoji:"🫗", cat:["practica","creativa"], occ:{bday:2,special:0,just:2} },
@@ -449,6 +455,25 @@
     }
 
     document.getElementById('note-mascota').classList.toggle('hidden', !!isPet);
+    document.getElementById('wa-cta').classList.toggle('hidden', !!isPet);
+    const petCta = document.getElementById('pet-cta');
+    petCta.classList.toggle('hidden', !isPet);
+    const petLinks = document.getElementById('pet-links'); petLinks.innerHTML = '';
+    const petDate = document.getElementById('pet-date');
+    if (isPet && deliveryDate) { petDate.textContent = `📅 Fecha de interés: ${deliveryDate}`; petDate.classList.remove('hidden'); }
+    else { petDate.classList.add('hidden'); }
+    if (isPet) {
+      products.forEach((p, i) => {
+        const a = document.createElement('a');
+        a.href = `https://petid.edithbojorquez.com/crear?producto=${p.builder}`;
+        a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = `${p.emoji} ${p.cta} · ${p.price}`;
+        a.style.cssText = i === 0
+          ? 'display:block;padding:12px;border-radius:12px;background:#c17f5a;color:#fff;font-weight:600;font-size:14px;text-decoration:none'
+          : 'display:block;padding:11px;border-radius:12px;background:#fff;color:#7a4a2a;border:1.5px solid #c17f5a;font-weight:600;font-size:13px;text-decoration:none';
+        petLinks.appendChild(a);
+      });
+    }
     const fechaTexto = deliveryDate ? `Fecha de entrega de interés: ${deliveryDate}` : `Sin prisa por la fecha 🕊️`;
     const waText = isPet
       ? `Hola! Vi el recomendador de Rena y me interesa: *${topProduct.name}*\n${fechaTexto}\n¿Podrías mostrarme las opciones disponibles?`
